@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Exact 0/1 knapsack solver.
 
-Reads a batch of cases from /input/<id>.in (the only file in /input) and
-writes one answer line per case to /output/<id>.out. Falls back to stdin /
-stdout when no /input file exists (local testing only).
+Reads a batch of cases from the file in MAKEFUN_INPUT_DIR (or /input) and
+writes one answer line per case to MAKEFUN_OUTPUT_DIR (or /output). Falls
+back to stdin / stdout when no input file exists (local testing only).
 
 Input format: first line T, then per case a line "N W", then N lines
 "weight value". Output: one line per case, the maximum total value of a
@@ -119,17 +119,23 @@ def _mitm(items, W):
 def main():
     in_path = None
     out_path = None
+    # The harness mounts the case at /input and /output in a container; on
+    # the process driver (and for local runs) MAKEFUN_INPUT_DIR /
+    # MAKEFUN_OUTPUT_DIR name the same directories. Always read the env
+    # vars first: a hardcoded /input misses the input under the driver.
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     try:
-        names = [nm for nm in os.listdir("/input") if nm.endswith(".in")]
+        names = [nm for nm in os.listdir(in_dir) if nm.endswith(".in")]
     except OSError:
         names = []
     if names:
         names.sort()
         base = names[0][:-3]
-        in_path = "/input/" + names[0]
+        in_path = os.path.join(in_dir, names[0])
         try:
-            os.makedirs("/output", exist_ok=True)
-            out_path = "/output/" + base + ".out"
+            os.makedirs(out_dir, exist_ok=True)
+            out_path = os.path.join(out_dir, base + ".out")
         except OSError:
             out_path = None
 
